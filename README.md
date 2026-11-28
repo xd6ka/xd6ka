@@ -79,7 +79,10 @@ verbatim-correct answers were scored wrong, and the second bug surfaced only whe
 set was re-run at the pipeline's 250-character window. That window is the seventh
 measurement: it costs three answers (accuracy 0.762 → 0.667), buys two refusals and lifts
 citation support 0.563 → 0.857, because a 250-character block holds one claim and the model
-stops quoting a neighbour.
+stops quoting a neighbour. Two-fact questions are the last measurement on that set: 1/3 at
+`k=4` and 1/3 at `k=8`, because retrieval never returns the second paper (4 of 4 blocks from
+one PDF, then 7 of 8), and the model answers the missing half with numbers that exist
+nowhere — 89.7%, 76.1%, 26.3 and 48.0 percentage points, all formatted like the real ones.
 
 ## How the numbers were made
 
