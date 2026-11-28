@@ -73,9 +73,13 @@ on retrieval, 1,005 chunks, 25 questions whose every label is a quoted sentence 
 it prints on. Accuracy falls 1.000 → 0.762, citation support 1.000 → 0.563, refusal recall
 0.700 → 0.500 — and one refusal becomes *"GraphRAG reports an exact match score of 49.4 on
 the HotpotQA dev set [3]"*, a number, a benchmark and a citation for a sentence no paper
-contains. Building that set also found a scorer bug the fixture could never expose:
-`\b57%\b` never matches, so five verbatim-correct percentage answers were scored wrong
-(accuracy 0.524 → 0.762 after one regex, no model re-run).
+contains. Building that set also found two scorer bugs the fixture could never expose:
+`\b57%\b` never matches, and `1,399` is not `1399` to a substring check — six
+verbatim-correct answers were scored wrong, and the second bug surfaced only when the same
+set was re-run at the pipeline's 250-character window. That window is the seventh
+measurement: it costs three answers (accuracy 0.762 → 0.667), buys two refusals and lifts
+citation support 0.563 → 0.857, because a 250-character block holds one claim and the model
+stops quoting a neighbour.
 
 ## How the numbers were made
 
