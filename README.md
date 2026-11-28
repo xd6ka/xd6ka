@@ -83,6 +83,14 @@ stops quoting a neighbour. Two-fact questions are the last measurement on that s
 `k=4` and 1/3 at `k=8`, because retrieval never returns the second paper (4 of 4 blocks from
 one PDF, then 7 of 8), and the model answers the missing half with numbers that exist
 nowhere — 89.7%, 76.1%, 26.3 and 48.0 percentage points, all formatted like the real ones.
+That measurement was followed by a fix attempt rather than a paragraph: a per-document quota
+in the pipelined retriever, so every paper contributes its best chunks to the pool. The
+quota works and does not help — the second paper enters the prompt, the sentence carrying
+the number does not, because it sits 11th and 23rd by embedding similarity *inside its own
+paper*; measured end to end the score stayed 1/3 and the run got slower (156 s → 261 s).
+The commit keeps both runs and the diagnosis: the missing pages move to rank 3 and 5 when
+the question is queried one clause at a time, so the next change is query decomposition,
+not a wider budget.
 
 ## How the numbers were made
 
