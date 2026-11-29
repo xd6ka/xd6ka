@@ -81,16 +81,22 @@ measurement: it costs three answers (accuracy 0.762 → 0.667), buys two refusal
 citation support 0.563 → 0.857, because a 250-character block holds one claim and the model
 stops quoting a neighbour. Two-fact questions are the last measurement on that set: 1/3 at
 `k=4` and 1/3 at `k=8`, because retrieval never returns the second paper (4 of 4 blocks from
-one PDF, then 7 of 8), and the model answers the missing half with numbers that exist
-nowhere — 89.7%, 76.1%, 26.3 and 48.0 percentage points, all formatted like the real ones.
-That measurement was followed by a fix attempt rather than a paragraph: a per-document quota
-in the pipelined retriever, so every paper contributes its best chunks to the pool. The
-quota works and does not help — the second paper enters the prompt, the sentence carrying
-the number does not, because it sits 11th and 23rd by embedding similarity *inside its own
-paper*; measured end to end the score stayed 1/3 and the run got slower (156 s → 261 s).
-The commit keeps both runs and the diagnosis: the missing pages move to rank 3 and 5 when
-the question is queried one clause at a time, so the next change is query decomposition,
-not a wider budget.
+one PDF, then 7 of 8), and the model answers the missing half with a confident number. Only
+one of those numbers turned out to be invented (89.7%); 76.1%, 26.3 and 48.0 all print in
+the corpus, in a neighbouring table row, which is the harder failure: real numbers about the
+wrong thing. The gate's label validator now checks the number against the system it belongs
+to, not just its presence.
+That measurement was followed by fix attempts rather than a paragraph. A per-document quota
+in the pipelined retriever did not help — the second paper enters the prompt, the sentence
+carrying the number does not, because it sits 11th and 23rd by embedding similarity *inside
+its own paper*; the score stayed 1/3 and the run got slower (156 s → 261 s). Query
+decomposition did: the question is split at the clause boundary, each clause is embedded,
+quota'd and cross-encoded on its own, and the blocks are interleaved. All six required
+numbers are in the prompt for the first time, and the score went **1/3 → 2/3** (353 s):
+*"Contriever underperforms BM25 by more than 50% on TREC-Covid [1] … the disparity between
+the best and worst position is 20 percentage points [2]"*. The remaining failure is not
+retrieval any more — hand the same 3B model only the two blocks that carry the two facts and
+it answers correctly; with a table page in the window it reads the wrong row.
 
 ## How the numbers were made
 
