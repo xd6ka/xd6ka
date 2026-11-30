@@ -100,7 +100,14 @@ it answers correctly; with a table page in the window it reads the wrong row. A 
 the same prompt reads a different row of the same table, so this is not fixed by scale, and
 keeping only the best *sentences* of each block made it worse (2/3 → 1/3 at three sentences,
 0/3 at one): the sentence holding the number and the sentence resembling the question are
-different sentences. On the 21 answerable questions the switch costs one answer (accuracy
+different sentences. Answering the question one clause at a time, which looked like the
+priceless version of the same idea, did not survive measurement either: one sentence per
+clause made the model refuse both questions (`not in the sentence`), one block per clause
+refused one level up (the number and its system habitually sit in different blocks), and all
+blocks with only the question narrowed answered `DPR 78.1%, BM25 43.9%` — a Table 5 row read
+without its header. Three scopes, four runs, 1/3 each against 2/3 without it, behind a flag
+that stays off by default.
+On the 21 answerable questions the switch costs one answer (accuracy
 0.762 → 0.714, one question, inside the gate's band) and buys citation support
 (0.563 → 0.667).
 
