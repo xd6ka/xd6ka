@@ -97,9 +97,12 @@ numbers are in the prompt for the first time, and the score went **1/3 → 2/3**
 the best and worst position is 20 percentage points [2]"*. The remaining failure is not
 retrieval any more — hand the same 3B model only the two blocks that carry the two facts and
 it answers correctly; with a table page in the window it reads the wrong row. A 7B model on
-the same prompt reads a different row of the same table, so this is not fixed by scale. On
-the 21 answerable questions the switch costs one answer (accuracy 0.762 → 0.714, one
-question, inside the gate's band) and buys citation support (0.563 → 0.667).
+the same prompt reads a different row of the same table, so this is not fixed by scale, and
+keeping only the best *sentences* of each block made it worse (2/3 → 1/3 at three sentences,
+0/3 at one): the sentence holding the number and the sentence resembling the question are
+different sentences. On the 21 answerable questions the switch costs one answer (accuracy
+0.762 → 0.714, one question, inside the gate's band) and buys citation support
+(0.563 → 0.667).
 
 ## How the numbers were made
 
