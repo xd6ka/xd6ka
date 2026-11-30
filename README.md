@@ -111,7 +111,12 @@ raw rows the model answers `68.8%` (TREC) and `79.4%` (Multi DPR), but given the
 written as `BM25 = 59.1%` / `DPR = 78.4%` it answers both facts correctly — and when the two
 values are swapped as a control it follows the labels, which rules out memorising. A row of
 ten undelimited floats with two header levels above it is a column-alignment problem, so the
-next lever is table extraction, not another prompt.
+next lever is table extraction, not another prompt. The set was then grown from three rows to
+ten, seven of them prose pairs verified by the label checker, because 2/3 is ±33 points: the
+score is **7/10 = 0.700** (prose 6/7, tables 1/3), and the two new GraphRAG failures are the
+same attribution problem in prose — `33%` and `39%` are how many comparisons were not ties,
+`78%` and `69-70%` are how often the labels agreed, and the model answers `33%` when asked
+for agreement.
 On the 21 answerable questions the switch costs one answer (accuracy
 0.762 → 0.714, one question, inside the gate's band) and buys citation support
 (0.563 → 0.667).
