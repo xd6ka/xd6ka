@@ -116,7 +116,16 @@ ten, seven of them prose pairs verified by the label checker, because 2/3 is ±3
 score is **7/10 = 0.700** (prose 6/7, tables 1/3), and the two new GraphRAG failures are the
 same attribution problem in prose — `33%` and `39%` are how many comparisons were not ties,
 `78%` and `69-70%` are how often the labels agreed, and the model answers `33%` when asked
-for agreement.
+for agreement. So the extractor was built rather than argued about: word boxes grouped into
+visual rows, a number row read as data, the label row above it as columns, the group row
+above that as `Top-20`/`Top-100`, the training-scheme word inherited downward, and captions
+matched by distance. Rendered as `row · column = value` behind an opt-in flag, it moves the
+same ten questions from **7/10 to 9/10** in the same configuration and the same model, with
+both table-flavoured questions flipping and prose at 7/7; three failures along the way were
+all in the renderer, not the extractor — a development-set table answering a test-set
+question, a `BM25 + DPR` hybrid row standing in for the two systems, and a `73.2` borrowed
+from the WebQuestions column. The one remaining failure is prose: asked for the `78%` label
+agreement the model still merges `33%` non-tie and `39%–70%` diversity from one paragraph.
 On the 21 answerable questions the switch costs one answer (accuracy
 0.762 → 0.714, one question, inside the gate's band) and buys citation support
 (0.563 → 0.667).
