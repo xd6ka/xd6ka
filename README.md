@@ -106,7 +106,12 @@ clause made the model refuse both questions (`not in the sentence`), one block p
 refused one level up (the number and its system habitually sit in different blocks), and all
 blocks with only the question narrowed answered `DPR 78.1%, BM25 43.9%` — a Table 5 row read
 without its header. Three scopes, four runs, 1/3 each against 2/3 without it, behind a flag
-that stays off by default.
+that stays off by default. A cell-by-cell probe then located the real cause: given Table 2's
+raw rows the model answers `68.8%` (TREC) and `79.4%` (Multi DPR), but given the same values
+written as `BM25 = 59.1%` / `DPR = 78.4%` it answers both facts correctly — and when the two
+values are swapped as a control it follows the labels, which rules out memorising. A row of
+ten undelimited floats with two header levels above it is a column-alignment problem, so the
+next lever is table extraction, not another prompt.
 On the 21 answerable questions the switch costs one answer (accuracy
 0.762 → 0.714, one question, inside the gate's band) and buys citation support
 (0.563 → 0.667).
