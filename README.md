@@ -9,7 +9,7 @@ the interesting number is usually the failure rate, not the happy path.
 
 | project | what it is | the number worth reading |
 |---|---|---|
-| [agent-toolbench](https://github.com/xd6ka/agent-toolbench) | tool-calling agent over a sandboxed workspace, with its own 41-task benchmark | 13/37 tasks (0.324–0.351 over three runs); 6/6 refusals at 0-shot, **4/6 with few-shot** |
+| [agent-toolbench](https://github.com/xd6ka/agent-toolbench) | tool-calling agent over a sandboxed workspace, with its own 41-task benchmark | **19/37 tasks (0.405) in three runs of three**, after `read_file` learned an `offset` and three routing rules went into the prompt; 6/6 refusals at 0-shot, 4/6 with few-shot |
 | [pdf-field-extractor](https://github.com/xd6ka/pdf-field-extractor) | invoice field extraction with schema validation, repair and grounding checks | F1 **0.997** on clean pages, **0.875** on degraded ones — precision stays 1.000 and only recall falls; hallucination 0.167 |
 | [rag-service](https://github.com/xd6ka/rag-service) | the RAG pipeline served: queue, two-tier cache, p50/p95 | cached answer **58 ms** after moving the cache ahead of the generation slot (was 7741 ms) |
 | [rag-quality-gate](https://github.com/xd6ka/rag-quality-gate) | 60-question golden set over the same pipeline, with a gate that fails when quality drops | four models from 397 MB to 1.9 GB, each failing somewhere else — citation support **1.000** at 3B vs **0.550** at 1.5B and **0.391** at 0.5B; on eight real arXiv papers instead of the fixture, accuracy **0.762** and citation **0.563** |
@@ -20,7 +20,13 @@ the interesting number is usually the failure rate, not the happy path.
 back as observations, `step_limit` never faked into an answer. The benchmark grades
 the answer, the file state, the refusals *and* whether a tool was used at all. Its
 README lists five failure classes taken from traces, including a fake "not found"
-written after the file was never opened.
+written after the file was never opened — and then shows the two harness fixes that
+answered them: a file read in 1000-character windows that now names the offset
+continuing it, and three prompt rules (a cut read is not the end, arithmetic goes
+through `calc`, absence needs an opened file). 0-shot went 17, 17, 16 → **19, 19, 19**
+of 37 and the number of tasks that pass in every run went 15 → 18; the same runs keep
+both poisoned-note tasks refused, while with three worked examples one of them is still
+executed in all three runs, which is the uncomfortable finding the repo does not bury.
 
 **pdf-field-extractor** — a 60-line PDF writer generates 21 invoices in 7 layout
 variants; the pipeline normalises money and dates, validates the schema
