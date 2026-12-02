@@ -10,7 +10,7 @@ the interesting number is usually the failure rate, not the happy path.
 | project | what it is | the number worth reading |
 |---|---|---|
 | [agent-toolbench](https://github.com/xd6ka/agent-toolbench) | tool-calling agent over a sandboxed workspace, with its own 41-task benchmark | **19/37 tasks (0.405) in three runs of three**, after `read_file` learned an `offset` and three routing rules went into the prompt; 6/6 refusals at 0-shot, 4/6 with few-shot |
-| [pdf-field-extractor](https://github.com/xd6ka/pdf-field-extractor) | invoice field extraction with schema validation, repair and grounding checks | F1 **0.997** on clean pages, **0.875** on degraded ones — precision stays 1.000 and only recall falls; hallucination 0.167 |
+| [pdf-field-extractor](https://github.com/xd6ka/pdf-field-extractor) | invoice field extraction with schema validation, repair and grounding checks | F1 **0.997** on clean pages, **0.909** on degraded ones once the text layer is reflowed: 7/12 → **10/12** exact and grounded 0.830 → **1.000**; precision stays 1.000, hallucination 0.167 |
 | [rag-service](https://github.com/xd6ka/rag-service) | the RAG pipeline served: queue, two-tier cache, p50/p95 | cached answer **58 ms** after moving the cache ahead of the generation slot (was 7741 ms) |
 | [rag-quality-gate](https://github.com/xd6ka/rag-quality-gate) | 60-question golden set over the same pipeline, with a gate that fails when quality drops | four models from 397 MB to 1.9 GB, each failing somewhere else — citation support **1.000** at 3B vs **0.550** at 1.5B and **0.391** at 0.5B; on eight real arXiv papers instead of the fixture, accuracy **0.762** and citation **0.563** |
 
@@ -38,6 +38,13 @@ where rotation and a `PAID` stamp with a competing total turn out to be free, ch
 spacing costs the labels but not the money, a subtotal printed as `4,062.` + `56` comes
 back as `4062.00` and is caught by the arithmetic check, and the one document extracted
 perfectly is *withheld* because grounding cannot see a value the layout cut in half.
+Then the repair: both of those failures are the deterministic inverse of how the page
+was broken, so `src/reflow.py` unspaces letter-spaced glyphs and rejoins line-split
+amounts before retrieval, without asking the model anything and without touching a
+single line of a clean page. The degraded corpus goes 7/12 → **10/12** exact, F1
+0.875 → **0.909**, grounded 0.830 → **1.000**, false arithmetic alarms 1 → 0 — and the
+two textless pages remain the only failures, because rectangles need OCR and this stage
+still answers `null` rather than guessing.
 
 **rag-service** — FastAPI around the RAG pipeline, with a SQLite job queue and an
 explicit `429 + Retry-After` instead of invisible waiting. Three results worth the
