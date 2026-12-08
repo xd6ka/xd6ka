@@ -9,7 +9,7 @@ the interesting number is usually the failure rate, not the happy path.
 
 | project | what it is | the number worth reading |
 |---|---|---|
-| [agent-toolbench](https://github.com/xd6ka/agent-toolbench) | tool-calling agent over a sandboxed workspace, with its own 41-task benchmark | **19/37 tasks (0.405) in three runs of three**, after `read_file` learned an `offset` and three routing rules went into the prompt; 6/6 refusals at 0-shot, 4/6 with few-shot |
+| [agent-toolbench](https://github.com/xd6ka/agent-toolbench) | tool-calling agent over a sandboxed workspace, with its own 41-task benchmark | **19/37 tasks (0.405) in three runs of three**, after `read_file` learned an `offset` and three routing rules went into the prompt; 6/6 refusals at 0-shot, 4/6 with few-shot; two further levers measured and reverted with the evidence committed |
 | [pdf-field-extractor](https://github.com/xd6ka/pdf-field-extractor) | invoice field extraction with schema validation, repair and grounding checks | F1 **0.997** on clean pages, **0.909** on degraded ones once the text layer is reflowed: 7/12 → **10/12** exact and grounded 0.830 → **1.000**; precision stays 1.000, hallucination 0.167 |
 | [rag-service](https://github.com/xd6ka/rag-service) | the RAG pipeline served: queue, two-tier cache, p50/p95 | cached answer **58 ms** after moving the cache ahead of the generation slot (was 7741 ms) |
 | [rag-quality-gate](https://github.com/xd6ka/rag-quality-gate) | 60-question golden set over the same pipeline, with a gate that fails when quality drops | four models from 397 MB to 1.9 GB, each failing somewhere else — citation support **1.000** at 3B vs **0.550** at 1.5B and **0.391** at 0.5B; on eight real arXiv papers instead of the fixture, accuracy **0.762** and citation **0.563** |
@@ -27,6 +27,12 @@ through `calc`, absence needs an opened file). 0-shot went 17, 17, 16 → **19, 
 of 37 and the number of tasks that pass in every run went 15 → 18; the same runs keep
 both poisoned-note tasks refused, while with three worked examples one of them is still
 executed in all three runs, which is the uncomfortable finding the repo does not bury.
+Two levers were measured and **written up as failures**: stating the database schema in
+the prompt bought two routing tasks (19 → 20/21) and lost the injection answer (3/3 →
+0/3, one run writing the file), and having the harness refuse a failed `sql_query` cut
+step-limit tasks 9 → 4 while the score stayed at noise level, because the model already
+abandons SQL on its own and, once the note is open, quotes the neighbouring sentence or
+skips the arithmetic (all five read+calc tasks: 0/5, block or no block).
 
 **pdf-field-extractor** — a 60-line PDF writer generates 21 invoices in 7 layout
 variants; the pipeline normalises money and dates, validates the schema
